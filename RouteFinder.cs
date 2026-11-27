@@ -10,23 +10,23 @@ namespace RoadMapping
 {
     public class RouteFinder
     {
-        private int overallCost;
+        private float overallCost;
         
         //a function which returns the list of the nodes with the shortest cost, using Dijkstra's algorithm
         public List<Node> Dijkstra(Graph graph, Node startNode, Node targetNode)
         {
-            Node[] nodeList = graph.nodeList;
-            int nodeNumber = graph.NodeNumber();
+            List<Node> nodeList = graph.nodeList;
+            int nodeNumber = graph.NodeNumber;
 
             //set all previous nodes indices to -1
-            int[] previous = new int[nodeNumber];
-            for (int i = 0; i < nodeNumber; i++)
-            {
-                previous[i] = -1;
-            }
+            Node[] previous = new Node[nodeNumber];
+            //for (int i = 0; i < nodeNumber; i++)
+            //{
+            //    previous[i] = null;
+            //}
 
             //set all distances to max value
-            int[] distances = new int[nodeNumber];
+            float[] distances = new float[nodeNumber];
             for (int i = 0; i < distances.Count(); i++)
             {
                 distances[i] = Int32.MaxValue;
@@ -37,97 +37,111 @@ namespace RoadMapping
             distances[startIndex] = 0;
 
             //enqueuing nodes to priority queue
-            var priorityQueue = new Queue<string>();
+            //priority queue takes a tuple of the node and the distance to that node
+            var priorityQueue = new Queue<(Node, float)>();
             for (int i = 0; i < nodeNumber; i++)
             {
-                string queueNode = nodeList[i].Name + "," + distances[i];
-                priorityQueue.Enqueue(queueNode);
+                priorityQueue.Enqueue((nodeList[i], distances[i]));
             }
 
             //update the queue to put the startNode first
-            UpdateQueue(ref priorityQueue, startNode.Name, 0);
+            UpdateQueue(ref priorityQueue, startNode, 0);
 
             while (priorityQueue.Count != 0)//while priority queue isn't empty
             {
                 //gets the next node in the queue
-                string nextPoint = priorityQueue.Dequeue();
+                var (currentNode, distance) = priorityQueue.Dequeue();
                 
+
                 //splits name and distance into array
-                string[] nodeInfo = nextPoint.Split(",");
+                //string[] nodeInfo = nextPoint.Split(",");
                 
                 //finds index of next node
-                string nodeName = nodeInfo[0];
-                int indexNode = graph.GetIndexFromString(nodeName);
+                //string nodeName = nodeInfo[0];
+                //int indexNode = graph.GetIndexFromString(nodeName);
                 
                 //finds the distance to that node
-                int distance = Convert.ToInt32(nodeInfo[1]);
+                //int distance = Convert.ToInt32(nodeInfo[1]);
+
 
                 //finds list of all neighbours
-                List<int> neighbours = graph.EdgeNeighbours(nodeName);
+                List<Node> neighbours = graph.GetNodeNeighbours(currentNode);
 
                 //loops for all the edges a node has
                 for (int i = 0; i < neighbours.Count(); i++)
                 {
                     //gets index of the neighbour
-                    int neighbourIndex = neighbours[i];
-                    string neighbourNodeName = nodeList[neighbourIndex].Name;
+                    //int neighbourIndex = neighbours[i];
+                    //string neighbourNodeName = nodeList[neighbourIndex].Name;
 
                     //gets the weight of the edge between the two nodes
-                    int weight = graph.EdgeWeight(nodeName, neighbourNodeName);
-                    int neighbourDistance = 0;
+                    Node neighbourNode = neighbours[i];
+                    int neighbourIndex = graph.GetIndexFromNode(neighbourNode);
+                    float? weight = graph.GetEdgeWeight(currentNode, neighbours[i]);
+                    float neighbourDistance = 0;
                     
                     //if nodes connect, add the edge weight to the current distance
                     if (weight != 0)
                     {
-                        neighbourDistance = distance + weight;
+                        neighbourDistance = distance + (float) weight;
                     }
 
                     //if the neighbour distance is greater than its previous distance
-                    if (distances[graph.GetIndexFromString(neighbourNodeName)] > neighbourDistance)
+                    if (distances[neighbourIndex] > neighbourDistance)
                     {
                         //update the distance
                         distances[neighbourIndex] = neighbourDistance;
 
                         //update the previous node
-                        previous[neighbourIndex] = indexNode;
+                        previous[neighbourIndex] = currentNode;
 
-                        UpdateQueue(ref priorityQueue, neighbourNodeName, neighbourDistance);
+                        UpdateQueue(ref priorityQueue, neighbourNode, neighbourDistance);
                     }
                 }
             }
             
             //creates a list of indices
-            List<Int32> indices = new List<Int32>();
-            int nextIndex = graph.GetIndexFromNode(targetNode);
+            //List<Int32> indices = new List<Int32>();
+            //int nextIndex = graph.GetIndexFromNode(targetNode);
             
-            //gets time
-            overallCost = distances[nextIndex];
+            ////gets time
+            //overallCost = distances[nextIndex];
 
-            //while there is still a previous node
-            while (nextIndex >= 0)
-            {
-                //add the previous index to the list
-                indices.Add(nextIndex);
-                nextIndex = previous[nextIndex];
-            }
+            ////while there is still a previous node
+            //while (nextIndex >= 0)
+            //{
+            //    //add the previous index to the list
+            //    indices.Add(nextIndex);
+            //    nextIndex = previous[nextIndex];
+            //}
 
-            indices.Reverse();
-
-            //creates a list of nodes
             List<Node> result = new List<Node>();
 
-            //find the node of each index from indices and add to result
-            for (int i = 0; i < indices.Count(); i++)
+            Node nextNode = targetNode;
+            while (nextNode != null) 
             {
-                Node node = nodeList[indices[i]];
-                result.Add(node);
+                result.Add(nextNode);
+                nextNode = previous[graph.GetIndexFromNode(nextNode)];
             }
+            result.Reverse();
+
+            //indices.Reverse();
+
+            ////creates a list of nodes
+            //List<Node> result = new List<Node>();
+
+            ////find the node of each index from indices and add to result
+            //for (int i = 0; i < indices.Count(); i++)
+            //{
+            //    Node node = nodeList[indices[i]];
+            //    result.Add(node);
+            //}
             //return list of nodes
             return result;
         }
         
         //a function which returns the overall time of the quickest journey
-        public int GetRouteTiming()
+        public float GetRouteTiming()
         {
             return overallCost;
         }
