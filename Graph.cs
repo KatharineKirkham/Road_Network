@@ -3,44 +3,104 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms.VisualStyles;
+using System.Xml.Linq;
 
 namespace RoadMapping
 {
     public class Graph
     {
-        public int[,] adjMatrix;
-        public Node[] nodeList;
+        public List<Edge> adjList;
+        public List<Node> nodeList;
 
-        private int maxNodes = 60;
-        private int nodeNumber;
-        private int edgeNumber;
+        public int NodeNumber {get; set;}
+        public int EdgeNumber { get; set;}
+
+        //private int maxNodes = 60;
+        //private int nodeNumber;
+        //private int edgeNumber;
+
+
 
         public Graph()
         {
-            adjMatrix = new int[maxNodes, maxNodes];
-            nodeList = new Node[maxNodes];//makes a list of the nodes for the matrix
+            adjList = new List<Edge>();
+            nodeList = new List<Node>();
+            //nodeList = new Node[maxNodes];//makes a list of the nodes for the matrix
 
             //initially graph is empty
-            nodeNumber = 0;
-            edgeNumber = 0;
+            NodeNumber = 0;
+            EdgeNumber = 0;
+        }
+
+        //Returns an empty Node if it doesn't exist 
+        public Node? GetNode(string name)
+        {
+            Node? foundNode = nodeList.FirstOrDefault(x => x.Name == name);
+            return foundNode;
+        }
+
+        //Returns the weight between 2 different nodes
+        public float? GetEdgeWeight(Node node1, Node node2)
+        {
+            if (node1 == null || node2 == null) return null;
+            if (node1.Equals(node2)) return null;
+
+            for (int i = 0; i < adjList.Count; i++) 
+            {
+                Edge edge= adjList[i];
+                if (edge.Node1.Equals(node1) && edge.Node2.Equals(node2))
+                {
+                    return edge.Weight;
+                }
+                else if (edge.Node1.Equals(node2) && edge.Node2.Equals(node1))
+                {
+                    return edge.Weight;
+                }
+            }
+            return null;
+        }
+
+        //Checks all the edges to see if they are connected to searchNode
+        public List<Node> GetNodeNeighbours(Node searchNode)
+        {
+            List<Node> neighbours = new List<Node>();
+
+            for (int i = 0; i < NodeNumber; i++)
+            {
+                if (adjList[i].Node1.Equals(searchNode) || adjList[i].Node2.Equals(searchNode))
+                {
+                    neighbours.Add(adjList[i].Node2);
+                }
+                else if (adjList[i].Node2.Equals(searchNode))
+                {
+                    neighbours.Add((Node)adjList[i].Node1);
+                }
+            }
+            return neighbours;
         }
         
-        //a function which returns the number of nodes in the graph
-        public int NodeNumber()
+        //not sure if needed
+        public bool IsAdjacent(Node node1, Node node2) 
         {
-            return nodeNumber;
+            for (int i = 0; i < EdgeNumber; i++)
+            {
+                if (adjList[i].Node1.Equals(node1) && adjList[i].Node2.Equals(node2))
+                {
+                    return true;
+                }
+                else if (adjList[i].Node1.Equals(node2) && adjList[i].Node2.Equals(node1))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
-        //a function which returns the number of edges in the graph
-        public int EdgeNumber()
-        {
-            return edgeNumber;
-        }
-
-        //a function which returns the index from vertexList of a node from string
+        //Returns the index from vertexList of a node from string
         public int GetIndexFromString(string name)
         {
-            for (int i = 0; i < nodeNumber; i++)
+            for (int i = 0; i < NodeNumber; i++)
             {
                 if (name == nodeList[i].Name)
                     return i;
@@ -48,10 +108,10 @@ namespace RoadMapping
             return -1;
         }
         
-        //a function which returns the index from vertexList of a node
+        //Returns the index from vertexList of a node
         public int GetIndexFromNode(Node node)
         {
-            for (int i = 0; i < nodeNumber; i++)
+            for (int i = 0; i < NodeNumber; i++)
             {
                 if (node == nodeList[i])
                     return i;
@@ -59,7 +119,7 @@ namespace RoadMapping
             return -1;
         }
 
-        //a function which returns the node from a string
+        //Returns the node from a string
         public Node GetNodeFromString(string name)
         {
             int index = GetIndexFromString(name);
@@ -74,7 +134,7 @@ namespace RoadMapping
 
             if (IsAdjacent(index1, index2) == true)
             {
-                return adjMatrix[index1, index2];
+                return adjList[index1, index2];
             }
             else
             {
@@ -88,9 +148,9 @@ namespace RoadMapping
             List<int> neighbours = new List<int>();
             int index = GetIndexFromString(node);
 
-            for (int i = 0; i < nodeNumber; i++)
+            for (int i = 0; i < NodeNumber; i++)
             {
-                if (adjMatrix[index, i] > 0)
+                if (adjList[index, i] > 0)
                 {
                     neighbours.Add(i);
                 }
@@ -111,15 +171,15 @@ namespace RoadMapping
             int index2 = GetIndexFromString(node2);
 
 
-            if (index1 == index2 || adjMatrix[index1, index2] > 0)
+            if (index1 == index2 || adjList[index1, index2] > 0)
             {
 
             }
             //if the indices aren't the same and an edge doesn't already exist
             else
             {
-                adjMatrix[index1, index2] = weight;
-                adjMatrix[index2, index1] = weight;
+                adjList[index1, index2] = weight;
+                adjList[index2, index1] = weight;
                 edgeNumber++;
             }
         }
@@ -127,7 +187,7 @@ namespace RoadMapping
         //a function which returns true if there is a connection between two vertices
         private bool IsAdjacent(int index1, int index2)
         {
-            if (adjMatrix[index1, index2] > 0)
+            if (adjList[index1, index2] > 0)
             {
                 return true;
             }
