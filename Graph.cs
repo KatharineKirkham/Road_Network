@@ -20,10 +20,10 @@ namespace RoadMapping
         }
 
         //Returns an empty Node if it doesn't exist 
-        public Node? GetNode(string name)
+        public Node? GetNodeFromName(string name)
         {
-            Node? foundNode = NodeList.FirstOrDefault(x => x.Name == name);
-            return foundNode;
+            return NodeList.FirstOrDefault(x => x.Name == name);
+  
         }
 
         //Returns the weight between 2 different nodes
@@ -59,13 +59,12 @@ namespace RoadMapping
         
         public List<Edge> GetNodeEdges(Node searchNode) 
         {
-            List<Edge> edges = new List<Edge>();
             int nodeIndex = GetIndexFromNode(searchNode);
-            for (int i = 0; i < AdjList[nodeIndex].Count; i++)
+            if (nodeIndex == -1)
             {
-                edges.Add(AdjList[nodeIndex][i]);
+                throw new ArgumentException("Node doesn't exist");
             }
-            return edges;
+            return AdjList[nodeIndex];
         }
 
         //not sure if needed
@@ -93,19 +92,6 @@ namespace RoadMapping
             return -1;
         }
 
-        //Returns the node from a string
-        public Node GetNodeFromString(string name)
-        {
-            foreach (Node node in NodeList)
-            {
-                if (node.Name == name)
-                {
-                    return node;
-                }
-            }
-            return null;
-        }
-
 
         //a procedure to add another vertex to the matrix 
         protected void InsertNode(string name, string type, float x, float y)
@@ -117,20 +103,20 @@ namespace RoadMapping
         //a procedure which creates an edge between two vertices
         protected void InsertEdge(string sNode1, string sNode2, int weight)
         {
-            Node node1 = GetNodeFromString(sNode1);
-            Node node2 = GetNodeFromString(sNode2);
+            Node? node1 = GetNodeFromName(sNode1);
+            Node? node2 = GetNodeFromName(sNode2);
 
             if (node1 == null || node2 == null)
             {
-                throw new NullReferenceException();
+                throw new ArgumentException("Node doesn't exist");
             }
             else if (node1.Equals(node2)) 
             {
-                throw new Exception("Cannot insert an edge between the same nodes");
+                throw new InvalidOperationException("Cannot insert an edge between the same nodes");
             }
             else if (IsAdjacent(node1, node2)) 
             {
-                throw new Exception($"Edge already exists between {sNode1} and {sNode2}");
+                throw new InvalidOperationException($"Edge already exists between {sNode1} and {sNode2}");
             }
             //if the indices aren't the same and an edge doesn't already exist
             else
