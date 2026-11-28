@@ -10,26 +10,19 @@ namespace RoadMapping
 {
     public class Graph
     {
-        public List<Edge> adjList;
-        public List<Node> nodeList;
-
-        public int NodeNumber {get; set;}
-        public int EdgeNumber { get; set;}
+        public List<List<Edge>> AdjList;
+        public List<Node> NodeList;
 
         public Graph()
         {
-            adjList = new List<Edge>();
-            nodeList = new List<Node>();
-
-            //initially graph is empty
-            NodeNumber = 0;
-            EdgeNumber = 0;
+            AdjList = new List<List<Edge>>();
+            NodeList = new List<Node>();
         }
 
         //Returns an empty Node if it doesn't exist 
         public Node? GetNode(string name)
         {
-            Node? foundNode = nodeList.FirstOrDefault(x => x.Name == name);
+            Node? foundNode = NodeList.FirstOrDefault(x => x.Name == name);
             return foundNode;
         }
 
@@ -39,16 +32,13 @@ namespace RoadMapping
             if (node1 == null || node2 == null) return null;
             if (node1.Equals(node2)) return null;
 
-            for (int i = 0; i < adjList.Count; i++) 
+            List<Edge> edges = GetNodeEdges(node1);
+            foreach (Edge edge in edges)
             {
-                Edge edge= adjList[i];
-                if (edge.Node1.Equals(node1) && edge.Node2.Equals(node2))
+                if (edge.TargetNode == node2)
                 {
                     return edge.Weight;
-                }
-                else if (edge.Node1.Equals(node2) && edge.Node2.Equals(node1))
-                {
-                    return edge.Weight;
+
                 }
             }
             return null;
@@ -58,55 +48,46 @@ namespace RoadMapping
         public List<Node> GetNodeNeighbours(Node searchNode)
         {
             List<Node> neighbours = new List<Node>();
+            List<Edge> edges = GetNodeEdges(searchNode);
 
-            for (int i = 0; i < NodeNumber; i++)
+            foreach (Edge edge in edges) 
             {
-                if (adjList[i].Node1.Equals(searchNode) || adjList[i].Node2.Equals(searchNode))
-                {
-                    neighbours.Add(adjList[i].Node2);
-                }
-                else if (adjList[i].Node2.Equals(searchNode))
-                {
-                    neighbours.Add((Node)adjList[i].Node1);
-                }
+                neighbours.Add(edge.TargetNode);
             }
             return neighbours;
         }
         
+        public List<Edge> GetNodeEdges(Node searchNode) 
+        {
+            List<Edge> edges = new List<Edge>();
+            int nodeIndex = GetIndexFromNode(searchNode);
+            for (int i = 0; i < AdjList[nodeIndex].Count; i++)
+            {
+                edges.Add(AdjList[nodeIndex][i]);
+            }
+            return edges;
+        }
+
         //not sure if needed
         public bool IsAdjacent(Node node1, Node node2) 
         {
-            for (int i = 0; i < EdgeNumber; i++)
+            List<Edge> edges = GetNodeEdges(node1);
+            foreach (Edge edge in edges) 
             {
-                if (adjList[i].Node1.Equals(node1) && adjList[i].Node2.Equals(node2))
-                {
-                    return true;
-                }
-                else if (adjList[i].Node1.Equals(node2) && adjList[i].Node2.Equals(node1))
+                if (edge.TargetNode.Equals(node2))
                 {
                     return true;
                 }
             }
             return false;
         }
-
-        //Returns the index from vertexList of a node from string
-        public int GetIndexFromString(string name)
-        {
-            for (int i = 0; i < NodeNumber; i++)
-            {
-                if (name == nodeList[i].Name)
-                    return i;
-            }
-            return -1;
-        }
         
         //Returns the index from vertexList of a node
         public int GetIndexFromNode(Node node)
         {
-            for (int i = 0; i < NodeNumber; i++)
+            for (int i = 0; i < NodeList.Count; i++)
             {
-                if (node == nodeList[i])
+                if (node.Equals(NodeList[i]))
                     return i;
             }
             return -1;
@@ -115,15 +96,22 @@ namespace RoadMapping
         //Returns the node from a string
         public Node GetNodeFromString(string name)
         {
-            int index = GetIndexFromString(name);
-            return nodeList[index];
+            foreach (Node node in NodeList)
+            {
+                if (node.Name == name)
+                {
+                    return node;
+                }
+            }
+            return null;
         }
 
 
         //a procedure to add another vertex to the matrix 
         protected void InsertNode(string name, string type, float x, float y)
         {
-            nodeList.Add(new Node(name, type, x, y));
+            NodeList.Add(new Node(name, type, x, y));
+            AdjList.Add(new List<Edge>());
         }
 
         //a procedure which creates an edge between two vertices
@@ -147,9 +135,11 @@ namespace RoadMapping
             //if the indices aren't the same and an edge doesn't already exist
             else
             {
-                adjList[index1, index2] = weight;
-                adjList[index2, index1] = weight;
-                adjList.Add(new Edge(node1, node2, weight));
+                //Add the edge in the lists for both node1 and node2
+                int index1 = GetIndexFromNode(node1);
+                int index2 = GetIndexFromNode(node2);
+                AdjList[index1].Add(new Edge(node1, node2, weight));
+                AdjList[index2].Add(new Edge(node2, node1, weight));
             }
         }
 

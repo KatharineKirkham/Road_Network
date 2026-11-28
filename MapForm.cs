@@ -63,7 +63,7 @@ namespace RoadMapping
         private void MapForm_Paint(object sender, PaintEventArgs e)
         {
             //drawing each node in the vertex list
-            foreach (Node node in mapGraph.nodeList)
+            foreach (Node node in mapGraph.NodeList)
             {
                 if (node != null)
                 {
@@ -292,7 +292,7 @@ namespace RoadMapping
             List<Node> nodeRoute = routeFinder.Dijkstra(mapGraph, startNode, endNode);
             
             //gets the timing of the quickest route and adds it to the listbox
-            int time = routeFinder.GetRouteTiming();
+            float time = routeFinder.GetRouteTiming();
             string timeString = time.ToString() + " mins";
             quickestRouteListBox.Items.Add(timeString);
 

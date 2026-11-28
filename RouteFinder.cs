@@ -15,15 +15,11 @@ namespace RoadMapping
         //a function which returns the list of the nodes with the shortest cost, using Dijkstra's algorithm
         public List<Node> Dijkstra(Graph graph, Node startNode, Node targetNode)
         {
-            List<Node> nodeList = graph.nodeList;
-            int nodeNumber = graph.NodeNumber;
+            List<Node> nodeList = graph.NodeList;
+            int nodeNumber = graph.NodeList.Count;
 
             //set all previous nodes indices to -1
             Node[] previous = new Node[nodeNumber];
-            //for (int i = 0; i < nodeNumber; i++)
-            //{
-            //    previous[i] = null;
-            //}
 
             //set all distances to max value
             float[] distances = new float[nodeNumber];
@@ -52,27 +48,12 @@ namespace RoadMapping
                 //gets the next node in the queue
                 var (currentNode, distance) = priorityQueue.Dequeue();
                 
-
-                //splits name and distance into array
-                //string[] nodeInfo = nextPoint.Split(",");
-                
-                //finds index of next node
-                //string nodeName = nodeInfo[0];
-                //int indexNode = graph.GetIndexFromString(nodeName);
-                
-                //finds the distance to that node
-                //int distance = Convert.ToInt32(nodeInfo[1]);
-
-
                 //finds list of all neighbours
                 List<Node> neighbours = graph.GetNodeNeighbours(currentNode);
 
                 //loops for all the edges a node has
                 for (int i = 0; i < neighbours.Count(); i++)
                 {
-                    //gets index of the neighbour
-                    //int neighbourIndex = neighbours[i];
-                    //string neighbourNodeName = nodeList[neighbourIndex].Name;
 
                     //gets the weight of the edge between the two nodes
                     Node neighbourNode = neighbours[i];
@@ -81,8 +62,12 @@ namespace RoadMapping
                     float neighbourDistance = 0;
                     
                     //if nodes connect, add the edge weight to the current distance
-                    if (weight != 0)
+                    if (weight != null)
                     {
+                        if (distance.Equals(Int32.MaxValue))
+                        {
+                            distance = 0;
+                        }
                         neighbourDistance = distance + (float) weight;
                     }
 
@@ -100,21 +85,6 @@ namespace RoadMapping
                 }
             }
             
-            //creates a list of indices
-            //List<Int32> indices = new List<Int32>();
-            //int nextIndex = graph.GetIndexFromNode(targetNode);
-            
-            ////gets time
-            //overallCost = distances[nextIndex];
-
-            ////while there is still a previous node
-            //while (nextIndex >= 0)
-            //{
-            //    //add the previous index to the list
-            //    indices.Add(nextIndex);
-            //    nextIndex = previous[nextIndex];
-            //}
-
             List<Node> result = new List<Node>();
 
             Node nextNode = targetNode;
@@ -125,17 +95,7 @@ namespace RoadMapping
             }
             result.Reverse();
 
-            //indices.Reverse();
 
-            ////creates a list of nodes
-            //List<Node> result = new List<Node>();
-
-            ////find the node of each index from indices and add to result
-            //for (int i = 0; i < indices.Count(); i++)
-            //{
-            //    Node node = nodeList[indices[i]];
-            //    result.Add(node);
-            //}
             //return list of nodes
             return result;
         }
