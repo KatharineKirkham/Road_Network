@@ -147,68 +147,60 @@ namespace RoadMapping
         }
 
         //a procedure to update the priority queue when a node needs to be updated
-        private void UpdateQueue(ref Queue<string> queue, string nodeName, int nodeDistance)
+        private void UpdateQueue(ref Queue<(Node, float)> queue, Node node, float newDistance)
         {
             int count = queue.Count;
 
-            //creates a temp array
-            string[] temp = new string[count];
+            //creates a temp array of nodes and distances
+            (Node, float)[] temp = new (Node, float)[count];
 
-            //creates an array with just the distances
-            int[] numbers = new int[count];
-
-            //putting items in queue into array
+            //dequeuing items and adding items into temp array 
             for (int i = 0; i < count; i++)
             {
                 //dequeue the item, and split it
-                string item = queue.Dequeue();
-                string[] itemInfo = item.Split(",");
+                var (dequeuedNode, dequeuedDistance) = queue.Dequeue();
+                //string[] itemInfo = item.Split(",");
+
 
                 //if item is same as node which has changed
-                if (itemInfo[0] == nodeName)
+                if (dequeuedNode.Equals(node))
                 {
                     //add the new distance to the temp array
-                    temp[i] = itemInfo[0] + "," + nodeDistance.ToString();
-                    
-                    //add the new distance to the numbers array
-                    numbers[i] = nodeDistance;
+                    //temp[i] = itemInfo[0] + "," + newDistance.ToString();
+                    temp[i] = (dequeuedNode, newDistance);
                 }
                 else
                 {
                     //add the item to the temp array
-                    temp[i] = item;
-                    //add the distance to the numbers array
-                    numbers[i] = Convert.ToInt32(itemInfo[1]);
+                    temp[i] = (dequeuedNode, dequeuedDistance);
                 }
             }
 
-            SortArray(ref temp, numbers);
+            SortArray(ref temp);
 
-            //enqueue the items in the temp array
+            //enqueue the items from the temp array
             for (int i = 0; i < count; i++)
             {
-                string item = temp[i];
-                queue.Enqueue(item);
+                var enqueueItem = temp[i];
+                queue.Enqueue(enqueueItem);
             }
         }
 
         //a procedure to sort an array using insertion sort
-        private void SortArray(ref string[] temp, int[] numbers)
+        private void SortArray(ref (Node, float)[] temp)
         {
-            for (int i = 1; i < numbers.Count(); i++)
+            for (int i = 1; i < temp.Count(); i++)
             {
-                int numValue = numbers[i];
-                string tempValue = temp[i];
-                int j = i - 1;
+                var (currentNode, currentDistance) = temp[i];
 
-                while (j >= 0 && numbers[j] > numValue)
+                int j = i - 1;
+                var (previousNode,  previousDistance) = temp[j];
+                while (j >= 0 && previousDistance > currentDistance)
                 {
-                    numbers[j + 1] = numbers[j];
                     temp[j + 1] = temp[j];
                     j--;
                 }
-                numbers[j + 1] = numValue;
-                temp[j + 1] = tempValue;
+                temp[j + 1] = temp[i];
             }
         }
     }
