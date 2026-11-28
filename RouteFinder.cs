@@ -17,8 +17,15 @@ namespace RoadMapping
         {
             List<Node> nodeList = graph.NodeList;
             int nodeNumber = graph.NodeList.Count;
+            
+            int startIndex = graph.GetIndexFromNode(startNode);
+            int targetIndex = graph.GetIndexFromNode(targetNode);
 
-            //set all previous nodes indices to -1
+            if (startIndex == -1 || targetIndex == -1)
+            {
+                throw new ArgumentException("Node doesn't exist");
+            }
+
             Node[] previous = new Node[nodeNumber];
 
             //set all distances to max value
@@ -28,47 +35,43 @@ namespace RoadMapping
                 distances[i] = Int32.MaxValue;
             }
 
-            //sets distance to 0 on start node
-            int startIndex = graph.GetIndexFromNode(startNode);
+            PriorityQueue<Node, float> priorityQueue = new();
+
+            //sets distance to 0 on start node  
             distances[startIndex] = 0;
-
-            //enqueuing nodes to priority queue
-            //priority queue takes a tuple of the node and the distance to that node
-            var priorityQueue = new Queue<(Node, float)>();
-            for (int i = 0; i < nodeNumber; i++)
-            {
-                priorityQueue.Enqueue((nodeList[i], distances[i]));
-            }
-
-            //update the queue to put the startNode first
-            UpdateQueue(ref priorityQueue, startNode, 0);
+            priorityQueue.Enqueue(startNode, 0);
 
             while (priorityQueue.Count != 0)//while priority queue isn't empty
             {
                 //gets the next node in the queue
-                var (currentNode, distance) = priorityQueue.Dequeue();
-                
+                priorityQueue.TryDequeue(out Node? currentNode, out float distance);
+
+                //exits loop if target found
+                if (currentNode!.Equals(targetNode))
+                {
+                    break;
+                }
+
                 //finds list of all neighbours
-                List<Node> neighbours = graph.GetNodeNeighbours(currentNode);
+                List<Edge> edges = graph.GetNodeEdges(currentNode);
 
                 //loops for all the edges a node has
-                for (int i = 0; i < neighbours.Count(); i++)
+                foreach (Edge edge in edges)
                 {
 
                     //gets the weight of the edge between the two nodes
-                    Node neighbourNode = neighbours[i];
+                    Node neighbourNode = edge.TargetNode;
                     int neighbourIndex = graph.GetIndexFromNode(neighbourNode);
-                    float? weight = graph.GetEdgeWeight(currentNode, neighbours[i]);
                     float neighbourDistance = 0;
                     
                     //if nodes connect, add the edge weight to the current distance
-                    if (weight != null)
+                    if (graph.IsAdjacent(currentNode, neighbourNode))
                     {
                         if (distance.Equals(Int32.MaxValue))
                         {
-                            distance = 0;
+                            break;
                         }
-                        neighbourDistance = distance + (float) weight;
+                        neighbourDistance = distance + edge.Weight;
                     }
 
                     //if the neighbour distance is greater than its previous distance
@@ -80,11 +83,21 @@ namespace RoadMapping
                         //update the previous node
                         previous[neighbourIndex] = currentNode;
 
-                        UpdateQueue(ref priorityQueue, neighbourNode, neighbourDistance);
+                        priorityQueue.Enqueue(neighbourNode, neighbourDistance);
                     }
                 }
             }
             
+            //check if route exists
+            if (distances[targetIndex].Equals(Int32.MaxValue)) 
+            {
+                overallCost = Int32.MaxValue;
+                throw new Exception("Route doesn't exist between nodes");
+            }
+
+            overallCost = distances[targetIndex];
+
+
             List<Node> result = new List<Node>();
 
             Node nextNode = targetNode;
@@ -104,64 +117,6 @@ namespace RoadMapping
         public float GetRouteTiming()
         {
             return overallCost;
-        }
-
-        //a procedure to update the priority queue when a node needs to be updated
-        private void UpdateQueue(ref Queue<(Node, float)> queue, Node node, float newDistance)
-        {
-            int count = queue.Count;
-
-            //creates a temp array of nodes and distances
-            (Node, float)[] temp = new (Node, float)[count];
-
-            //dequeuing items and adding items into temp array 
-            for (int i = 0; i < count; i++)
-            {
-                //dequeue the item, and split it
-                var (dequeuedNode, dequeuedDistance) = queue.Dequeue();
-                //string[] itemInfo = item.Split(",");
-
-
-                //if item is same as node which has changed
-                if (dequeuedNode.Equals(node))
-                {
-                    //add the new distance to the temp array
-                    //temp[i] = itemInfo[0] + "," + newDistance.ToString();
-                    temp[i] = (dequeuedNode, newDistance);
-                }
-                else
-                {
-                    //add the item to the temp array
-                    temp[i] = (dequeuedNode, dequeuedDistance);
-                }
-            }
-
-            SortArray(ref temp);
-
-            //enqueue the items from the temp array
-            for (int i = 0; i < count; i++)
-            {
-                var enqueueItem = temp[i];
-                queue.Enqueue(enqueueItem);
-            }
-        }
-
-        //a procedure to sort an array using insertion sort
-        private void SortArray(ref (Node, float)[] temp)
-        {
-            for (int i = 1; i < temp.Count(); i++)
-            {
-                var (currentNode, currentDistance) = temp[i];
-
-                int j = i - 1;
-                var (previousNode,  previousDistance) = temp[j];
-                while (j >= 0 && previousDistance > currentDistance)
-                {
-                    temp[j + 1] = temp[j];
-                    j--;
-                }
-                temp[j + 1] = temp[i];
-            }
         }
     }
 }
