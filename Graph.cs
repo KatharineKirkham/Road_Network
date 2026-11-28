@@ -16,17 +16,10 @@ namespace RoadMapping
         public int NodeNumber {get; set;}
         public int EdgeNumber { get; set;}
 
-        //private int maxNodes = 60;
-        //private int nodeNumber;
-        //private int edgeNumber;
-
-
-
         public Graph()
         {
             adjList = new List<Edge>();
             nodeList = new List<Node>();
-            //nodeList = new Node[maxNodes];//makes a list of the nodes for the matrix
 
             //initially graph is empty
             NodeNumber = 0;
@@ -126,75 +119,39 @@ namespace RoadMapping
             return nodeList[index];
         }
 
-        //a function which returns the weight of an edge between two nodes
-        public int EdgeWeight(string node1, string node2)
-        {
-            int index1 = GetIndexFromString(node1);
-            int index2 = GetIndexFromString(node2);
-
-            if (IsAdjacent(index1, index2) == true)
-            {
-                return adjList[index1, index2];
-            }
-            else
-            {
-                return 0;
-            }
-        }
-
-        //a function which returns the list of neighbours of a node
-        public List<int> EdgeNeighbours(string node)
-        {
-            List<int> neighbours = new List<int>();
-            int index = GetIndexFromString(node);
-
-            for (int i = 0; i < NodeNumber; i++)
-            {
-                if (adjList[index, i] > 0)
-                {
-                    neighbours.Add(i);
-                }
-            }
-            return neighbours;
-        }
 
         //a procedure to add another vertex to the matrix 
         protected void InsertNode(string name, string type, float x, float y)
         {
-            nodeList[nodeNumber++] = new Node(name, type, x, y);
+            nodeList.Add(new Node(name, type, x, y));
         }
 
         //a procedure which creates an edge between two vertices
-        protected void InsertEdge(string node1, string node2, int weight)
+        protected void InsertEdge(string sNode1, string sNode2, int weight)
         {
-            int index1 = GetIndexFromString(node1);
-            int index2 = GetIndexFromString(node2);
+            Node node1 = GetNodeFromString(sNode1);
+            Node node2 = GetNodeFromString(sNode2);
 
-
-            if (index1 == index2 || adjList[index1, index2] > 0)
+            if (node1 == null || node2 == null)
             {
-
+                throw new NullReferenceException();
+            }
+            else if (node1.Equals(node2)) 
+            {
+                throw new Exception("Cannot insert an edge between the same nodes");
+            }
+            else if (IsAdjacent(node1, node2)) 
+            {
+                throw new Exception($"Edge already exists between {sNode1} and {sNode2}");
             }
             //if the indices aren't the same and an edge doesn't already exist
             else
             {
                 adjList[index1, index2] = weight;
                 adjList[index2, index1] = weight;
-                edgeNumber++;
+                adjList.Add(new Edge(node1, node2, weight));
             }
         }
 
-        //a function which returns true if there is a connection between two vertices
-        private bool IsAdjacent(int index1, int index2)
-        {
-            if (adjList[index1, index2] > 0)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
-        }
     }
 }
