@@ -45,6 +45,12 @@ namespace RoadMapping
             while (priorityQueue.Count != 0)
             {
                 priorityQueue.TryDequeue(out Node? currentNode, out float distance);
+                
+                //exits loop if reached target
+                if (currentNode.Equals(targetNode))
+                {
+                    break;
+                }
 
                 List<Edge> edges = graph.GetNodeEdges(currentNode);
 
