@@ -56,7 +56,7 @@
             mainMenuStrip.Location = new Point(982, 0);
             mainMenuStrip.Name = "mainMenuStrip";
             mainMenuStrip.Padding = new Padding(6, 2, 6, 2);
-            mainMenuStrip.Size = new Size(168, 370);
+            mainMenuStrip.Size = new Size(168, 351);
             mainMenuStrip.Stretch = false;
             mainMenuStrip.TabIndex = 0;
             mainMenuStrip.Text = "menuStrip1";
@@ -84,14 +84,14 @@
             // addRoadToolStripMenuItem
             // 
             addRoadToolStripMenuItem.Name = "addRoadToolStripMenuItem";
-            addRoadToolStripMenuItem.Size = new Size(180, 22);
+            addRoadToolStripMenuItem.Size = new Size(113, 22);
             addRoadToolStripMenuItem.Text = "Road";
             addRoadToolStripMenuItem.Click += addRoadToolStripMenuItem_Click;
             // 
             // addFeatureToolStripMenuItem
             // 
             addFeatureToolStripMenuItem.Name = "addFeatureToolStripMenuItem";
-            addFeatureToolStripMenuItem.Size = new Size(180, 22);
+            addFeatureToolStripMenuItem.Size = new Size(113, 22);
             addFeatureToolStripMenuItem.Text = "Feature";
             addFeatureToolStripMenuItem.Click += addFeatureToolStripMenuItem_Click;
             // 
@@ -197,6 +197,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = SystemColors.AppWorkspace;
             ClientSize = new Size(1146, 761);
             Controls.Add(selectRouteGroupBox);
             Controls.Add(mainMenuStrip);

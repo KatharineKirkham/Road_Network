@@ -63,7 +63,7 @@ namespace RoadMapping
         private void MapForm_Paint(object sender, PaintEventArgs e)
         {
             //drawing each node in the vertex list
-            foreach (Node node in mapGraph.NodeList)
+            foreach (Node node in mapGraph.GetAllNodes())
             {
                 if (node != null)
                 {
@@ -85,8 +85,8 @@ namespace RoadMapping
             foreach (string roadLine in mapGraph.roadList)
             {
                 string[] roadInfo = roadLine.Split("|");
-                Node node1 = mapGraph.GetNodeFromString(roadInfo[1]);
-                Node node2 = mapGraph.GetNodeFromString(roadInfo[2]);
+                Node node1 = mapGraph.GetNodeFromName(roadInfo[1]);
+                Node node2 = mapGraph.GetNodeFromName(roadInfo[2]);
 
                 DrawEdge(e, node1, node2, normalPen);
             }
@@ -279,8 +279,8 @@ namespace RoadMapping
             //checks if the nodes can be found in the graph
             try
             {
-                startNode = mapGraph.GetNodeFromString(startPoint);
-                endNode = mapGraph.GetNodeFromString(endPoint);
+                startNode = mapGraph.GetNodeFromName(startPoint);
+                endNode = mapGraph.GetNodeFromName(endPoint);
             }
             catch
             {
@@ -289,27 +289,35 @@ namespace RoadMapping
             }
 
             //gets all the nodes in the quickest route
-            List<Node> nodeRoute = routeFinder.Dijkstra(mapGraph, startNode, endNode);
-            
-            //gets the timing of the quickest route and adds it to the listbox
-            float time = routeFinder.GetRouteTiming();
-            string timeString = time.ToString() + " mins";
-            quickestRouteListBox.Items.Add(timeString);
-
-            //draws highlighted route
-            Pen highlightPen = new Pen(Color.Gold, 10);
-
-            for (int i = 0; i < nodeRoute.Count() - 1; i++)
+            try
             {
-                //drawing the edges
-                Node previousNode = nodeRoute[i];
-                Node nextNode = nodeRoute[i + 1];
-                DrawEdge(e, previousNode, nextNode, highlightPen);
+                List<Node> nodeRoute = routeFinder.Dijkstra(mapGraph, startNode, endNode);
+                //gets the timing of the quickest route and adds it to the listbox
+                float time = routeFinder.GetRouteTiming();
+                string timeString = time.ToString() + " mins";
+                quickestRouteListBox.Items.Add(timeString);
 
-                string roadLine = mapGraph.FindRoad(previousNode.Name, nextNode.Name);
-                ShowRouteInfo(roadLine);
+                //draws highlighted route
+                Pen highlightPen = new Pen(Color.Gold, 10);
 
+                for (int i = 0; i < nodeRoute.Count() - 1; i++)
+                {
+                    //drawing the edges
+                    Node previousNode = nodeRoute[i];
+                    Node nextNode = nodeRoute[i + 1];
+                    DrawEdge(e, previousNode, nextNode, highlightPen);
+
+                    string roadLine = mapGraph.FindRoad(previousNode.Name, nextNode.Name);
+                    ShowRouteInfo(roadLine);
+
+                }
             }
+            catch (Exception ex) 
+            {
+                MessageBox.Show(ex.Message);
+            }
+            
+
             return;
         }
 
