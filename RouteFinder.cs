@@ -53,13 +53,8 @@ namespace RoadMapping
                 {
                     Node neighbourNode = edge.TargetNode;
                     int neighbourIndex = graph.GetIndexFromNode(neighbourNode);
-                    float neighbourDistance = 0;
                     
-                    //if nodes connect, add the edge weight to the current distance
-                    if (graph.IsAdjacent(currentNode, neighbourNode))
-                    {
-                        neighbourDistance = distance + edge.Weight;
-                    }
+                    float neighbourDistance = distance + edge.Weight;
 
                     //if the neighbour distance is greater than its previous distance, update distances and previous
                     if (distances[neighbourIndex] > neighbourDistance)
@@ -81,9 +76,7 @@ namespace RoadMapping
 
             overallCost = distances[targetIndex];
 
-
             List<Node> result = new List<Node>();
-
             Node nextNode = targetNode;
             while (nextNode != null) 
             {
@@ -92,12 +85,10 @@ namespace RoadMapping
             }
             result.Reverse();
 
-
-            //return list of nodes
             return result;
         }
         
-        //a function which returns the overall time of the quickest journey
+        //returns the overall time of the quickest journey
         public float GetRouteTiming()
         {
             return overallCost;

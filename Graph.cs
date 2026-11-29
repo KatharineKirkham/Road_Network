@@ -11,7 +11,7 @@ namespace RoadMapping
     public class Graph
     {
         private readonly List<List<Edge>> adjList = new();
-        private List<Node> nodeList = new();
+        private readonly List<Node> nodeList = new();
 
         //Returns an empty Node if it doesn't exist 
         public Node? GetNodeFromName(string name)
